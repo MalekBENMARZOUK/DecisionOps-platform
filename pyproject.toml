@@ -1,0 +1,11 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "decisionops-platform"
+version = "0.1.0"
+description = "Operationalize optimization models behind a REST API."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = []
