@@ -1,0 +1,47 @@
+{
+  "model_key": "charging-scheduler",
+  "submitted_by": "example",
+  "priority": 3,
+  "tags": ["demo", "fleet-alpha"],
+  "idempotency_key": "charging-demo-001",
+  "parameters": {
+    "late_delivery_penalty": 250.0,
+    "minimum_energy_penalty": 500.0,
+    "timeout_seconds": 120
+  },
+  "problem": {
+    "horizon_slots": 6,
+    "slot_minutes": 60,
+    "site_capacity_kw": [80, 80, 60, 60, 40, 40],
+    "price_per_kwh": [0.18, 0.16, 0.15, 0.20, 0.29, 0.35],
+    "vehicles": [
+      {
+        "vehicle_id": "veh-001",
+        "arrival_slot": 0,
+        "departure_slot": 4,
+        "required_energy_kwh": 110,
+        "minimum_energy_kwh": 70,
+        "max_power_kw": 40,
+        "priority_weight": 1.5
+      },
+      {
+        "vehicle_id": "veh-002",
+        "arrival_slot": 1,
+        "departure_slot": 6,
+        "required_energy_kwh": 90,
+        "minimum_energy_kwh": 60,
+        "max_power_kw": 30,
+        "priority_weight": 1.0
+      },
+      {
+        "vehicle_id": "veh-003",
+        "arrival_slot": 0,
+        "departure_slot": 3,
+        "required_energy_kwh": 50,
+        "minimum_energy_kwh": 40,
+        "max_power_kw": 22,
+        "priority_weight": 1.0
+      }
+    ]
+  }
+}
