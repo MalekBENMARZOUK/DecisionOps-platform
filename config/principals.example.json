@@ -1,0 +1,23 @@
+[
+  {
+    "principal_id": "ops-admin",
+    "tenant_id": "tenant-a",
+    "api_key_hash": "e5e9a027b38d4eef73af80930fae09d2:1854af53a1037fdd3a579d061faff296c9c11a5cd449386c217dd2e241e71b10",
+    "roles": ["admin"],
+    "allowed_model_keys": []
+  },
+  {
+    "principal_id": "ops-viewer",
+    "tenant_id": "tenant-a",
+    "api_key_hash": "fc31ac9d03e6d0dba344901cda59814e:eb0b4ef9b8d865b8bf7f03e38414f31a5ea618b8a16449ced1b7af04de4becc6",
+    "roles": ["viewer"],
+    "allowed_model_keys": ["charging-scheduler", "workforce-planning"]
+  },
+  {
+    "principal_id": "tenant-b-operator",
+    "tenant_id": "tenant-b",
+    "api_key_hash": "e2db4a64a4715448d1d9188c1db69a95:9ad2a6b27d22ac77d2fe7dac2210ba72fb31ea35ade1f041d7a67d0e8c1501c6",
+    "roles": ["operator"],
+    "allowed_model_keys": ["charging-scheduler"]
+  }
+]
