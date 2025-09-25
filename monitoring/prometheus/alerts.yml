@@ -1,0 +1,38 @@
+groups:
+  - name: decisionops-platform
+    rules:
+      - alert: DecisionOpsHighFailureRate
+        expr: rate(decisionops_job_completions_total{status="failed"}[5m]) > 0.02
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: DecisionOps failure rate is elevated
+          description: Failed solve completions are above the configured threshold for 10 minutes.
+
+      - alert: DecisionOpsQueueBacklog
+        expr: sum(decisionops_queue_depth) > 10
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: DecisionOps queue backlog is sustained
+          description: More than 10 queued or retrying runs have been present for 10 minutes.
+
+      - alert: DecisionOpsWorkerStalled
+        expr: sum(decisionops_in_progress_runs) > 0 and rate(decisionops_job_solve_duration_seconds_count[15m]) == 0
+        for: 15m
+        labels:
+          severity: critical
+        annotations:
+          summary: DecisionOps worker may be stalled
+          description: Runs are marked in progress but no solve completions have been observed for 15 minutes.
+
+      - alert: PostgresExporterDown
+        expr: up{job="postgres-exporter"} == 0
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: PostgreSQL exporter unavailable
+          description: Prometheus cannot scrape the PostgreSQL exporter.
