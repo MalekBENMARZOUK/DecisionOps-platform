@@ -1,0 +1,283 @@
+{
+  "info": {
+    "name": "DecisionOps Platform",
+    "description": "Complete API collection for the DecisionOps Platform.\n\nSetup:\n1. Set the `base_url` variable to your API host (default: http://localhost:8000)\n2. Set `api_key` and `tenant_id` in the collection variables\n3. Start with Health > Ready to verify connectivity",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "api_key", "value": "local-admin-key" },
+    { "key": "tenant_id", "value": "tenant-a" },
+    { "key": "job_id", "value": "" },
+    { "key": "run_id", "value": "" }
+  ],
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      { "key": "key", "value": "X-API-Key", "type": "string" },
+      { "key": "value", "value": "{{api_key}}", "type": "string" },
+      { "key": "in", "value": "header", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Service Info",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Liveness",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/health/live",
+            "auth": { "type": "noauth" }
+          }
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/health/ready",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Models",
+      "item": [
+        {
+          "name": "List Models",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/models",
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Submit Charging Job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 202) {",
+                  "    var body = pm.response.json();",
+                  "    pm.collectionVariables.set('job_id', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/jobs",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_key\": \"charging-scheduler\",\n  \"submitted_by\": \"postman\",\n  \"priority\": 3,\n  \"tags\": [\"postman-test\"],\n  \"idempotency_key\": \"postman-charging-001\",\n  \"parameters\": {\n    \"late_delivery_penalty\": 250.0,\n    \"minimum_energy_penalty\": 500.0,\n    \"timeout_seconds\": 120\n  },\n  \"problem\": {\n    \"horizon_slots\": 6,\n    \"slot_minutes\": 60,\n    \"site_capacity_kw\": [80, 80, 60, 60, 40, 40],\n    \"price_per_kwh\": [0.18, 0.16, 0.15, 0.20, 0.29, 0.35],\n    \"vehicles\": [\n      {\n        \"vehicle_id\": \"veh-001\",\n        \"arrival_slot\": 0,\n        \"departure_slot\": 4,\n        \"required_energy_kwh\": 110,\n        \"minimum_energy_kwh\": 70,\n        \"max_power_kw\": 40,\n        \"priority_weight\": 1.5\n      },\n      {\n        \"vehicle_id\": \"veh-002\",\n        \"arrival_slot\": 1,\n        \"departure_slot\": 6,\n        \"required_energy_kwh\": 90,\n        \"minimum_energy_kwh\": 60,\n        \"max_power_kw\": 30,\n        \"priority_weight\": 1.0\n      }\n    ]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "Submit Workforce Job",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 202) {",
+                  "    var body = pm.response.json();",
+                  "    pm.collectionVariables.set('job_id', body.id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/jobs",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model_key\": \"workforce-planning\",\n  \"submitted_by\": \"postman\",\n  \"priority\": 5,\n  \"tags\": [\"postman-test\"],\n  \"idempotency_key\": \"postman-workforce-001\",\n  \"parameters\": {\n    \"max_time_seconds\": 30,\n    \"uncovered_shift_penalty\": 1000,\n    \"fairness_penalty\": 50\n  },\n  \"problem\": {\n    \"num_days\": 3,\n    \"shift_names\": [\"morning\", \"afternoon\", \"night\"],\n    \"demand\": [[2, 2, 1], [3, 2, 1], [2, 2, 1]],\n    \"workers\": [\n      {\n        \"worker_id\": \"w-001\",\n        \"min_shifts\": 1,\n        \"max_shifts\": 3,\n        \"cost_per_shift\": 120,\n        \"availability\": [[true, true, false], [true, true, false], [true, true, false]]\n      },\n      {\n        \"worker_id\": \"w-002\",\n        \"min_shifts\": 1,\n        \"max_shifts\": 4,\n        \"cost_per_shift\": 110,\n        \"availability\": [[true, true, true], [true, true, true], [true, true, true]]\n      },\n      {\n        \"worker_id\": \"w-003\",\n        \"min_shifts\": 1,\n        \"max_shifts\": 3,\n        \"cost_per_shift\": 130,\n        \"availability\": [[false, true, true], [false, true, true], [false, true, true]]\n      }\n    ]\n  }\n}"
+            }
+          }
+        },
+        {
+          "name": "List Jobs",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/jobs?limit=10",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "jobs"],
+              "query": [
+                { "key": "limit", "value": "10" },
+                { "key": "status", "value": "succeeded", "disabled": true },
+                { "key": "model_key", "value": "charging-scheduler", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Job",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/jobs/{{job_id}}",
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Job Runs",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "var body = pm.response.json();",
+                  "if (body.length > 0) {",
+                  "    pm.collectionVariables.set('run_id', body[0].id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/jobs/{{job_id}}/runs",
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        },
+        {
+          "name": "Get Run",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/api/v1/runs/{{run_id}}",
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        },
+        {
+          "name": "Cancel Job",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/jobs/{{job_id}}/cancel",
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        },
+        {
+          "name": "Rerun Job",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/jobs/{{job_id}}/rerun",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parameters\": {}\n}"
+            }
+          }
+        },
+        {
+          "name": "Replay Run",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/runs/{{run_id}}/replay",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"parameters\": {}\n}"
+            }
+          }
+        },
+        {
+          "name": "Compare Runs",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/api/v1/runs/compare",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"run_ids\": [\"{{run_id}}\"]\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Audit",
+      "item": [
+        {
+          "name": "List Audit Events",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/audit/events?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "audit", "events"],
+              "query": [
+                { "key": "limit", "value": "20" },
+                { "key": "resource_type", "value": "job", "disabled": true },
+                { "key": "resource_id", "value": "", "disabled": true }
+              ]
+            },
+            "header": [
+              { "key": "X-Tenant-Id", "value": "{{tenant_id}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Metrics",
+      "item": [
+        {
+          "name": "Prometheus Metrics",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/metrics",
+            "auth": { "type": "noauth" }
+          }
+        }
+      ]
+    }
+  ]
+}
