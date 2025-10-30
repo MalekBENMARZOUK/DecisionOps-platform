@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: decisionops
+          POSTGRES_PASSWORD: decisionops
+          POSTGRES_DB: decisionops_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U decisionops -d decisionops_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql+psycopg://decisionops:decisionops@localhost:5432/decisionops_ci
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_TASK_ALWAYS_EAGER: "true"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .[dev]
+
+      - name: Prepare CI artifacts
+        run: mkdir -p ci-artifacts
+
+      - name: Lint
+        run: ruff check .
+
+      - name: Type check
+        run: mypy src
+
+      - name: Migration smoke test
+        run: alembic upgrade head
+
+      - name: Migration verification
+        run: |
+          python scripts/verify_migrations.py \
+            --startup-timeout 30 \
+            --summary-file ci-artifacts/migration-verification.json
+
+      - name: Validate Docker Compose
+        run: |
+          trap 'rm -f .env' EXIT
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Test
+        run: pytest --cov=decisionops --cov-report=term-missing
+
+      - name: Upload validation artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: validation-artifacts
+          path: ci-artifacts
+          if-no-files-found: warn
