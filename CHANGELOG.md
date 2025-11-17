@@ -2,6 +2,14 @@
 
 All notable changes to DecisionOps Platform are documented here.
 
+## 0.3.0 - 2025-07-10
+
+### Added
+
+- Multi-tenant principal store with API key hashing.
+- Model registry and model descriptor endpoint.
+- Repository tests and SQLite-backed service tests.
+
 ## 0.2.0 - 2025-04-24
 
 ### Added
