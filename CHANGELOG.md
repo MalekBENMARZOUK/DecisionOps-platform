@@ -2,6 +2,17 @@
 
 All notable changes to DecisionOps Platform are documented here.
 
+## 1.0.0 - 2025-09-25
+
+### Added
+
+- FastAPI job API for asynchronous optimization submissions.
+- Celery worker execution path backed by Redis.
+- PostgreSQL persistence with Alembic migrations.
+- Charging scheduler and workforce planning OR-Tools models.
+- Streamlit operator dashboard.
+- Docker Compose stack with Prometheus, Grafana, and Alertmanager.
+
 ## 0.3.0 - 2025-07-10
 
 ### Added
