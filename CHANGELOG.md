@@ -2,6 +2,24 @@
 
 All notable changes to DecisionOps Platform are documented here.
 
+## 1.1.0 - 2025-12-18
+
+### Added
+
+- Tenant-scoped idempotency that includes model parameters.
+- Rerun and replay workflows for operational recovery.
+- Run comparison endpoint for objective and KPI deltas.
+- Audit event listing with role-based access controls.
+- Worker metrics endpoint and expanded Prometheus/Grafana coverage.
+
+### Changed
+
+- Hardened request middleware with request IDs, body limits, timeouts, and rate
+  limiting.
+- Improved worker diagnostics, retry metadata, queue latency, and dead-letter
+  handling.
+- Expanded API, service, repository, worker, migration, and model test coverage.
+
 ## 1.0.0 - 2025-09-25
 
 ### Added
