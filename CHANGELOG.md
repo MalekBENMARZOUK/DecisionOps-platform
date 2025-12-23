@@ -11,6 +11,8 @@ All notable changes to DecisionOps Platform are documented here.
 - Run comparison endpoint for objective and KPI deltas.
 - Audit event listing with role-based access controls.
 - Worker metrics endpoint and expanded Prometheus/Grafana coverage.
+- Deployment checklist for promotion, runtime configuration, and rollback.
+- Model onboarding guide for production-ready solver additions.
 
 ### Changed
 

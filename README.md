@@ -44,6 +44,8 @@ It currently includes two OR-Tools models:
 | [Architecture](docs/ARCHITECTURE.md) | System design, runtime lifecycle, data model, tenancy, observability |
 | [API Reference](docs/API_REFERENCE.md) | Endpoint guide, request examples, status codes, auth headers |
 | [Operations Runbook](docs/RUNBOOK.md) | Local startup, release checks, migrations, incident response |
+| [Deployment](docs/DEPLOYMENT.md) | Promotion flow, runtime configuration, rollback guidance |
+| [Model Onboarding](docs/MODEL_ONBOARDING.md) | Checklist for adding production-ready optimization models |
 | [Security](docs/SECURITY.md) | Auth model, tenant isolation, secrets, request controls |
 | [Contributing](CONTRIBUTING.md) | Development workflow, commit style, model contribution checklist |
 | [Changelog](CHANGELOG.md) | Release history and notable changes |
